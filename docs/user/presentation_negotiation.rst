@@ -83,9 +83,9 @@ While the *acceptor* supports:
 Then the accepted transfer syntax will be *Explicit VR Little Endian*.
 
 Note that is the *acceptor's* order of preference, not the *requestor's*.
-:dcm:`PS3.7 Section D.3.2<part07/sect_D.3.2.html>` leaves the decision on 
-which transfer syntax to use to the *acceptor*. If you are acting as the 
-*acceptor* and want to prioritise a particular syntax -- keeping compressed 
+:dcm:`PS3.7 Section D.3.2<part07/sect_D.3.2.html>` leaves the decision on
+which transfer syntax to use to the *acceptor*. If you are acting as the
+*acceptor* and want to prioritise a particular syntax -- keeping compressed
 dataset in its original encoding, for example -- then list it first:
 
   .. code-block:: python
