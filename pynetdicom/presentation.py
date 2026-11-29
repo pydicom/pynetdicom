@@ -601,6 +601,10 @@ def negotiate_as_acceptor(
 ) -> CXNegotiationReturn:
     """Process the Presentation Contexts as an Association *Acceptor*.
 
+    For each context proposed by the *Requestor* whose abstract syntax is
+    supported, the accepted transfer syntax is the first entry in the
+    *Acceptor's* ``transfer_syntax`` that the *Requestor* also proposed.
+
     Parameters
     ----------
     rq_contexts : list of PresentationContext
