@@ -586,22 +586,32 @@ class AssociationSocket:
         #   not necessarily when the number of bytes requested have been
         #   read. Its up to us to keep calling recv() until we have all the
         #   data we want
-        # **BLOCKING** until either all the data is read or an error occurs
-        while nr_read < nr_bytes:
-            # Python docs recommend reading a relatively small power of 2
-            #   such as 4096
-            bufsize = 4096
-            bufsize = min(bufsize, nr_bytes - nr_read)
+        # A peer that stops partway through a PDU would otherwise block us
+        #   forever: accepted sockets don't inherit the listening socket's
+        #   timeout and the requestor's is cleared after connecting, so bound
+        #   each read by the network timeout (raises TimeoutError)
+        timeout = self.socket.gettimeout()
+        self.socket.settimeout(self.assoc.network_timeout)
+        try:
+            # **BLOCKING** until all the data is read, an error occurs or the
+            #   network timeout expires
+            while nr_read < nr_bytes:
+                # Python docs recommend reading a relatively small power of 2
+                #   such as 4096
+                bufsize = 4096
+                bufsize = min(bufsize, nr_bytes - nr_read)
 
-            bytes_read = self.socket.recv(bufsize)
+                bytes_read = self.socket.recv(bufsize)
 
-            # If socket.recv() reads 0 bytes then the connection has been
-            #   broken, so return what we have so far
-            if not bytes_read:
-                return bytestream
+                # If socket.recv() reads 0 bytes then the connection has been
+                #   broken, so return what we have so far
+                if not bytes_read:
+                    return bytestream
 
-            bytestream.extend(bytes_read)
-            nr_read += len(bytes_read)
+                bytestream.extend(bytes_read)
+                nr_read += len(bytes_read)
+        finally:
+            self.socket.settimeout(timeout)
 
         return bytestream
 
