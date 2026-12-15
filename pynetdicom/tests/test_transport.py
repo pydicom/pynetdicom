@@ -824,6 +824,28 @@ class TestAssociationServer:
 
         scp.shutdown()
 
+    def test_partial_pdu_released(self):
+        """Test a peer that stops partway through a PDU is dropped (#1119)."""
+        self.ae = ae = AE()
+        ae.network_timeout = 0.5
+        ae.acse_timeout = 0.5
+        ae.add_supported_context(Verification)
+        ae.start_server(("localhost", get_port()), block=False)
+
+        # Only the PDU type of an A-ASSOCIATE-RQ, then nothing
+        sock = socket.create_connection(("localhost", get_port()))
+        sock.sendall(b"\x01")
+        try:
+            time.sleep(0.2)
+            assert ae.active_associations
+            deadline = time.monotonic() + 5
+            while ae.active_associations and time.monotonic() < deadline:
+                time.sleep(0.05)
+
+            assert ae.active_associations == []
+        finally:
+            sock.close()
+
     def test_init_handlers(self):
         """Test AssociationServer.__init__()."""
 
