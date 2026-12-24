@@ -701,6 +701,30 @@ class TestSearchFind:
         result = db._search_qr(model, query, self.session)
         assert 3 == len(result)
 
+    def test_patient_uid_list(self):
+        """Test query using List of UID Matching for Patient Root."""
+        query = Dataset()
+        query.QueryRetrieveLevel = "IMAGE"
+        query.PatientID = "*"
+        query.StudyInstanceUID = None
+        query.SeriesInstanceUID = None
+        query.SOPInstanceUID = [
+            "1.3.6.1.4.1.5962.1.1.4.1.1.20040826185059.5457",
+            "1.3.6.1.4.1.5962.1.1.1.1.1.20040119072730.12322",
+        ]
+
+        model = PatientRootQueryRetrieveInformationModelFind
+
+        result = db._search_qr(model, query, self.session)
+        assert query.SOPInstanceUID == sorted(
+            (match.sop_instance_uid for match in result), reverse=True
+        )
+
+        # A single UID is still matched exactly
+        query.SOPInstanceUID = query.SOPInstanceUID[0]
+        result = db._search_qr(model, query, self.session)
+        assert [query.SOPInstanceUID] == [match.sop_instance_uid for match in result]
+
     def test_check_identifier_patient(self):
         """Tests for check_find_identifier()."""
         ds = Dataset()
