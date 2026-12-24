@@ -266,6 +266,7 @@ def build_query(identifier, session, query=None):
                 and ("*" in val or "?" in val)
                 or vr in ["DA", "TM", "DT"]
                 and "-" in val
+                or vr == "UI"
             ):
                 pass
             else:
