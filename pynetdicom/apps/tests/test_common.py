@@ -568,6 +568,21 @@ class TestElementPath:
 
         assert ref == ds
 
+    @pytest.mark.parametrize("nr_items", [0, 1, 2, 3, 4, 5])
+    def test_update_existing_adds_items(self, nr_items):
+        """Test that all missing items are added to an existing sequence."""
+        ds = Dataset()
+        ds.BeamSequence = [Dataset() for _ in range(nr_items)]
+        ElementPath("BeamSequence[3]=").update(ds)
+        assert len(ds.BeamSequence) == max(nr_items, 4)
+
+        ds = Dataset()
+        ds.BeamSequence = [Dataset() for _ in range(nr_items)]
+        ElementPath("BeamSequence[3].BeamNumber=1").update(ds)
+        assert len(ds.BeamSequence) == max(nr_items, 4)
+        assert ds.BeamSequence[3].BeamNumber == 1
+        assert all(len(item) == 0 for item in ds.BeamSequence[:3])
+
     def test_str_types_empty(self):
         """Test that empty element values get converted correctly."""
         keywords = {
