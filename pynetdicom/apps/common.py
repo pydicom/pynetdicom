@@ -352,12 +352,9 @@ class ElementPath:
             # Check if we need to add a new item to an existing sequence
             # SequenceElement currently has N items
             nr_items = len(elem.value)
-            if nr_items - self.item_nr == 0:
-                # New SequenceElement[N + 1] item
+            # Add empty items until SequenceElement[item_nr] exists
+            for ii in range(self.item_nr + 1 - nr_items):
                 elem.value.append(Dataset())
-            elif nr_items < self.item_nr:
-                for ii in range(self.item_nr - nr_items):
-                    elem.value.append(Dataset())
 
         if self.child:
             self.child.update(ds[self.tag].value[self.item_nr])
