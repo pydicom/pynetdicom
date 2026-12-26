@@ -408,3 +408,13 @@ SCP (at TCP/IP address *addr*, listen port number *port*):
             status = assoc.send_c_store(dataset)
 
             assoc.release()
+
+
+Citation
+--------
+
+If you use *pynetdicom* in your research, please cite it. A
+machine-readable ``CITATION.cff`` file is provided in this repository,
+so you can use the "Cite this repository" button on GitHub to export
+the citation in BibTeX or APA format. The Zenodo DOI is
+`10.5281/zenodo.3880767 <https://doi.org/10.5281/zenodo.3880767>`_.

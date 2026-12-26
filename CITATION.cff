@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use pynetdicom in your research, please cite it using the metadata below."
+title: "pynetdicom"
+type: software
+authors:
+  - name: "pynetdicom contributors"
+abstract: "A Python implementation of the DICOM networking protocol"
+keywords:
+  - dicom
+  - networking
+  - pydicom
+license: MIT
+doi: "10.5281/zenodo.3880767"
+repository-code: "https://github.com/pydicom/pynetdicom"
+url: "https://pydicom.github.io/pynetdicom"
