@@ -2602,6 +2602,50 @@ class TestAssociationSendCFind:
 
         scp.shutdown()
 
+    def test_decode_failure_yields_once(self, monkeypatch):
+        """Test each undecodable response is yielded once, without the AE's lock."""
+
+        def handle(event):
+            yield 0xFF00, self.ds
+            yield 0xFF00, self.ds
+            yield 0x0000, None
+
+        def bad_decode(*args, **kwargs):
+            raise ValueError("Unable to decode")
+
+        self.ae = ae = AE()
+        ae.acse_timeout = 5
+        ae.dimse_timeout = 5
+        ae.network_timeout = 5
+        model = PatientRootQueryRetrieveInformationModelFind
+        ae.add_supported_context(model)
+        ae.add_requested_context(model)
+        scp = ae.start_server(
+            ("localhost", get_port()),
+            block=False,
+            evt_handlers=[(evt.EVT_C_FIND, handle)],
+        )
+        assoc = ae.associate("localhost", get_port())
+        assert assoc.is_established
+        monkeypatch.setattr("pynetdicom.association.decode", bad_decode)
+
+        results = []
+        lock_available = []
+        for status, ds in assoc.send_c_find(self.ds, model):
+            results.append((status.Status, ds))
+            # The lock may be briefly held by another thread
+            lock_available.append(assoc.lock.acquire(timeout=1))
+            if lock_available[-1]:
+                assoc.lock.release()
+
+        assert results == [(0xFF00, None), (0xFF00, None), (0x0000, None)]
+        assert all(lock_available)
+
+        assoc.release()
+        assert assoc.is_released
+
+        scp.shutdown()
+
     def test_rsp_not_find(self, caplog):
         """Test receiving a non C-FIND message in response."""
         with caplog.at_level(logging.ERROR, logger="pynetdicom"):
