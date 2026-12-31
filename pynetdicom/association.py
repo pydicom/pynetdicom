@@ -2084,7 +2084,7 @@ class Association(threading.Thread):
                         LOGGER.exception(
                             "Failed to decode the received Identifier dataset"
                         )
-                        yield status, None
+                        identifier = None
 
                 yield status, identifier
                 continue
